@@ -74,7 +74,8 @@
         <label>Tags, separated by spaces <input id="tags" placeholder="dessert"></label>
         <label>Ingredients, one per line. Start a section heading with #
             <textarea id="ingredients" rows="10" placeholder="# Cake&#10;1 cup flour" required></textarea></label>
-        <label>Steps, one per line <textarea id="steps" rows="10" required></textarea></label>
+        <label>Steps, one per line. Start a section heading with # 
+            <textarea id="steps" rows="10" required></textarea></label>
         <label>Notes, one per line <textarea id="notes" rows="4"></textarea></label>
         <label>Links, one per line <textarea id="link" rows="3"></textarea></label>
         <p class="form-note">When you click Create page, choose your main recipe book folder. It's the one that contains
@@ -105,6 +106,23 @@
             return safe(line.slice(0, i)) +
                 '<span class="ingredient-note">' + safe(line.slice(i)) + '</span>';
         };
+
+        function stepsHTML() {
+            let html = '';
+            let open = false;
+            for (const line of lines('steps')) {
+                if (line.startsWith('#')) {
+                    if (open) html += '</ol>\n';
+                    open = false;
+                    html += `<h3>${safe(line.slice(1).trim())}</h3>\n`;
+                } else {
+                    if (!open) html += '<ol>\n';
+                    open = true;
+                    html += `<li>${safe(line)}</li>\n`;
+                }
+            }
+            return open ? html + '</ol>' : html;
+        }
 
         function ingredientHTML() {
             let html = '';
@@ -175,9 +193,7 @@ ${ingredientHTML()}
 </section>
 <section>
 <h2>Steps</h2>
-<ol>
-${items('steps')}
-</ol>
+${stepsHTML()}
 </section>
 </div>
 ${notes}
