@@ -1,0 +1,254 @@
+/* 
+================================
+   ELYANA'S RECIPE BOOK
+   Colors
+   Background  #f0ece4
+   Text        #291d06
+   Highlight   #e0d3bd
+================================
+*/
+
+/* ---- Base ---- */
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 20px;
+    font-family: "Fira Sans", Arial, sans-serif;
+    font-size: 18px;
+    line-height: 1.4;
+    color: #291d06;
+    background: #f0ece4;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+}
+
+a:hover {
+    text-decoration: underline;
+}
+
+/* ---- Navigation ---- */
+
+nav a {
+    margin-right: 20px;
+    color: #767676;
+}
+
+nav {
+    display: flex;
+    align-items: center;
+}
+
+/* The New Recipe button sits at the far right of the nav */
+nav a.button {
+    margin-left: auto;
+    margin-right: 0;
+    color: #f0ece4;
+}
+
+/* ---- Buttons ---- */
+
+.local-only {
+    display: none;
+}
+
+.button {
+    display: inline-block;
+    padding: 8px 18px;
+    font: inherit;
+    color: #f0ece4;
+    background: #291d06;
+    border: 0;
+    border-radius: 12px;
+    cursor: pointer;
+}
+
+/* ---- Headings ---- */
+
+h1, h2 {
+    text-transform: uppercase;
+    line-height: 1.05;
+}
+
+h1 {
+    margin: 40px 0;
+    font-size: clamp(36px, 9vw, 58px);
+    font-weight: 900;
+}
+
+h2 {
+    margin: 0 0 14px;
+    font-size: 22px;
+}
+
+h3 {
+    margin: 24px 0 10px;
+    font-size: 18px;
+}
+
+h2 + h3 {
+    margin-top: 0;
+}
+
+/* ---- Lists and sections ---- */
+
+ul, ol {
+    margin: 0;
+    padding-left: 20px;
+}
+
+ul {
+    list-style: square;
+}
+
+section {
+    margin-bottom: 36px;
+}
+
+/* --- - Recipe page ---- */
+
+/* Time and Makes */
+.info {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 10px 18px;
+    margin: 0 0 36px;
+}
+
+.info dt {
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.info dd {
+    margin: 0;
+}
+
+/* Photo under the title (optional) */
+.recipe-photo {
+  display: block;
+  width: 100%;
+  height: 350px;
+  object-fit: cover;
+  border-radius: 12px;
+  margin-bottom: 36px;
+}
+
+/* Ingredients and steps, side by side */
+.recipe {
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    gap: 40px;
+}
+
+.ingredients {
+    padding-left: 0;
+    list-style: none;
+}
+
+.ingredient-note {
+    opacity: 0.6;
+}
+
+/* Space between list items on the recipe, notes, and link sections */
+.recipe li,
+.notes li,
+.recipe-link li {
+     margin-bottom: 5px;
+}
+
+/* Tap a step to highlight it (see highlight.js) */
+.recipe ol li {
+  cursor: pointer;
+  border-radius: 6px;
+}
+
+.recipe ol li.highlight {
+  background: #e0d3bd;
+}
+
+/* Notes */
+.notes {
+    border-top: 2px solid #aaa;
+    padding-top: 24px;
+}
+
+/* ---- All Recipes page ---- */
+
+.page-title {
+    text-align: center;
+}
+
+.recipe-list {
+    columns: 2;
+    column-gap: 40px;
+    padding-left: 0;
+    list-style: none;
+    font-size: 20px;
+}
+
+.recipe-list li {
+    break-inside: avoid;
+    border-bottom: 1px solid #ddd;
+}
+
+.recipe-list a {
+    display: block;
+    padding: 12px 0;
+}
+
+/* Filter */
+.filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.filter {
+    padding: 6px 16px;
+    font: inherit;
+    text-transform: capitalize;
+    color: inherit;
+    background: transparent;
+    border: 1px solid #291d06;
+    border-radius: 12px;
+    cursor: pointer;
+}
+
+.filter.active {
+    color: #f0ece4;
+    background: #291d06;
+}
+
+/* ---- New Recipe form ---- */
+
+.form-note {
+    margin-top: 24px;
+    font-size: 16px;
+    opacity: 0.8;
+}
+
+.form-note + .button {
+    margin-top: 10px;
+}
+
+/* ---- Phones ---- */
+@media (max-width: 600px) {
+    .recipe {
+        grid-template-columns: 1fr;
+        gap: 0;
+    }
+
+    .recipe-list {
+        columns: 1;
+    }
+}

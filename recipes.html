@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="icon" type="image/png" href="images/favicon.png">
+    <title>All Recipes | Elyana's Recipe Book</title>
+</head>
+<body>
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="recipes.html">All Recipes</a>
+        <a href="new-recipe.html" class="button local-only">New Recipe</a>
+    </nav>
+
+    <main>
+        <h1 class="page-title">All Recipes</h1>
+
+        <!-- Recipes in alphabetical order --> 
+        <div class="filters"></div>
+
+        <ul class="recipe-list">
+            <li data-tags="dessert bread">
+                <a href="recipes/apple-cinnamon-bread.html">Apple Cinnamon Bread</a>
+            </li>
+            <li data-tags="dessert cake">
+                <a href="recipes/tres-leches-cake.html">Tres Leches Cake</a>
+            </li>
+        </ul>
+    </main>
+
+    <script>
+        // Sorts the recipes in alphabetical order
+        const list = document.querySelector('.recipe-list');
+        const items = [...list.children];
+        items.sort((a, b) => a.textContent.trim().localeCompare(b.textContent.trim()));
+        list.append(...items);
+    </script>
+    <script src="js/filter.js"></script>
+    <script src="js/local-only.js"></script>
+</body>
+</html>

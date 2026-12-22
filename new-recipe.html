@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>New Recipe</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;700;900&display=swap">
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="icon" type="image/png" href="images/favicon.png">
+    <style>
+        label {
+            display: block;
+            margin-top: 20px;
+            font-weight: 700;
+        }
+
+        input,
+        textarea {
+            display: block;
+            width: 100%;
+            margin-top: 6px;
+            padding: 10px;
+            font: inherit;
+            font-weight: 400;
+            color: inherit;
+            background: transparent;
+            border: 1px solid currentColor;
+            border-radius: 8px;
+        }
+
+        form .button,
+        #result .button {
+            margin-top: 24px;
+        }
+
+        pre {
+            white-space: pre-wrap;
+            border: 1px solid currentColor;
+            border-radius: 8px;
+            padding: 12px;
+        }
+
+        input[type="file"]::file-selector-button {
+            margin-right: 14px;
+            padding: 8px 18px;
+            font: inherit;
+            color: #f0ece4;
+            background: #291d0e;
+            border: 0;
+            border-radius: 12px;
+            cursor: pointer;
+        }
+
+        input[type="file"]::file-selector-button:hover {
+            opacity: 0.85;
+        }
+    </style>
+</head>
+
+<body>
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="recipes.html">All Recipes</a>
+    </nav>
+    <h1>New Recipe</h1>
+
+    <form id="form">
+        <label>Recipe name <input id="name" required></label>
+        <label>Photo (optional) <input id="photo" type="file" accept="image/*"></label>
+        <label>Time <input id="time"></label>
+        <label>Makes <input id="makes"></label>
+        <label>Tags, separated by spaces <input id="tags" placeholder="dessert"></label>
+        <label>Ingredients, one per line. Start a section heading with #
+            <textarea id="ingredients" rows="10" placeholder="# Cake&#10;1 cup flour" required></textarea></label>
+        <label>Steps, one per line <textarea id="steps" rows="10" required></textarea></label>
+        <label>Notes, one per line <textarea id="notes" rows="4"></textarea></label>
+        <label>Links, one per line <textarea id="link" rows="3"></textarea></label>
+        <p class="form-note">When you click Create page, choose your main recipe book folder. It's the one that contains
+            recipes.html.</p>
+        <button class="button">Create page</button>
+    </form>
+
+    <div id="result" hidden>
+        <p>Your page downloaded. Move it into the recipes folder. Then paste this into the list in recipes.html.</p>
+        <pre id="snippet"></pre>
+        <button type="button" id="done" class="button">Copy and go to All Recipes</button>
+    </div>
+
+    <script src="js/save-recipe.js"></script>
+    <script>
+        const val = id => document.getElementById(id).value.trim();
+        const safe = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        const lines = id => val(id).split('\n').map(l => l.trim()).filter(Boolean);
+        const items = id => lines(id).map(l => `<li>${safe(l)}</li>`).join('\n');
+        const siteName = url => {
+            try {return new URL(url).hostname.replace('www.', '');}
+            catch {return url;}
+        };
+        
+        const withNote = line => {
+            const i = line.indexOf(',');
+            if (i === -1) return safe(line);
+            return safe(line.slice(0, i)) +
+                '<span class="ingredient-note">' + safe(line.slice(i)) + '</span>';
+        };
+
+        function ingredientHTML() {
+            let html = '';
+            let open = false;
+            for (const line of lines('ingredients')) {
+                if (line.startsWith('#')) {
+                    if (open) html += '</ul>\n';
+                    open = false;
+                    html += `<h3>${safe(line.slice(1).trim())}</h3>\n`;
+                } else {
+                    if (!open) html += '<ul class="ingredients">\n';
+                    open = true;
+                    html += `<li>${withNote(line)}</li>\n`;
+                }
+            }
+            return open ? html + '</ul>' : html;
+        }
+
+        document.getElementById('form').addEventListener('submit', event => {
+            event.preventDefault();
+            const name = safe(val('name'));
+            const file = (val('name').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+                .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'recipe') + '.html';
+
+            const picked = document.getElementById('photo').files[0];
+            const photo = picked
+                ? `<img class="recipe-photo" src="../images/${encodeURIComponent(picked.name)}" alt="${name}">`
+                : '';
+
+            let info = '';
+            if (val('time')) info += `<dt>Time</dt><dd>${safe(val('time'))}</dd>\n`;
+            if (val('makes')) info += `<dt>Makes</dt><dd>${safe(val('makes'))}</dd>\n`;
+
+            const notes = val('notes')
+                ? `<section class="notes">\n<h2>Notes</h2>\n<ul>\n${items('notes')}\n</ul>\n</section>` : '';
+            const linkItems = lines('link')
+                .map(url => `<li><a href="${safe(url)}">${safe(url)}</a></li>`)
+                .join('\n');
+
+            const source = linkItems
+                ? `<section class="recipe-link">\n<h2>Based On</h2>\n<ul>\n${linkItems}\n</ul>\n</section>` : '';
+
+            const page = `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${name} | Elyana's Recipe Book</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;700;900&display=swap">
+<link rel="stylesheet" href="../css/styles.css">
+<link rel="icon" type="image/png" href="../images/favicon.png">
+</head>
+<body>
+<nav>
+<a href="../index.html">Home</a>
+<a href="../recipes.html">All Recipes</a>
+</nav>
+<main>
+<h1>${name}</h1>
+${photo}
+<dl class="info">
+${info}</dl>
+<div class="recipe">
+<section>
+<h2>Ingredients</h2>
+${ingredientHTML()}
+</section>
+<section>
+<h2>Steps</h2>
+<ol>
+${items('steps')}
+</ol>
+</section>
+</div>
+${notes}
+${source}
+</main>
+<script src="../js/highlight.js"><\/script>
+</body>
+</html>
+`;
+
+            saveRecipe(file, page, name, safe(val('tags')));
+        });
+
+        document.getElementById('done').addEventListener('click', () => {
+            const box = document.createElement('textarea');
+            box.value = document.getElementById('snippet').textContent;
+            document.body.append(box);
+            box.select();
+            const copied = document.execCommand('copy');
+            box.remove();
+            if (copied) location.href = 'recipes.html';
+            else alert('Copy did not work. Please copy the text by hand.');
+        });
+    </script>
+</body>
+
+</html>
